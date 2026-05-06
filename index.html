@@ -95,6 +95,7 @@ let isAdmin=false;
 let userTG="";
 let selectedFile=null;
 let selectedApk=null;
+let apksData = {}; // STORE APK FILES FOR DOWNLOAD
 
 /* UI */
 function showRegister(){
@@ -283,7 +284,7 @@ myOrders.innerHTML=html;
 });
 }
 
-/* LOAD MY ITEMS - WITH REAL DOWNLOAD */
+/* LOAD MY ITEMS - WITH REAL DOWNLOAD LIKE CHROME */
 function loadMyItems(){
 let container=document.getElementById("myItems");
 container.innerHTML="";
@@ -299,8 +300,8 @@ container.innerHTML+=`
 <h3>${it.name}</h3>
 <p>📅 Duration: ${it.duration} Days</p>
 
-<!-- THIS BUTTON DOWNLOADS FILE -->
-<button onclick="downloadApk('${it.apk}', '${it.name}.apk')">📥 DOWNLOAD APK</button>
+<!-- DOWNLOAD BUTTON -->
+<button onclick="downloadApk('${it.name}', '${it.apk}')">📥 DOWNLOAD APK</button>
 
 ${it.key ? `<p>🔑 Key: ${it.key}</p>` : ""}
 </div>`;
@@ -308,11 +309,15 @@ ${it.key ? `<p>🔑 Key: ${it.key}</p>` : ""}
 });
 }
 
-/* FUNCTION TO DOWNLOAD APK */
-function downloadApk(url, filename){
-  let link=document.createElement("a");
-  link.href=url;
-  link.download=filename; // THIS MAKES IT DOWNLOAD
+/* DOWNLOAD FUNCTION - SAVES TO DOWNLOADS FOLDER */
+function downloadApk(appName, apkDataUrl){
+  // Create download link
+  let link = document.createElement("a");
+  link.href = apkDataUrl;
+  link.download = appName + ".apk"; // File name
+  link.target = "_blank";
+  
+  // Trigger download
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -419,11 +424,14 @@ reader.onload=function(e){
 
   let id=name.replace(/\s+/g, "-").toLowerCase();
 
+  // Save APK as base64 URL
+  let apkUrl = URL.createObjectURL(selectedApk);
+
   db.ref("products/"+id).set({
     name:name,
     desc:desc,
     img:e.target.result,
-    apk:URL.createObjectURL(selectedApk),
+    apk:apkUrl,
     key:key,
     price:prices
   });
